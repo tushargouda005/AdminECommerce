@@ -1,0 +1,4 @@
+# Rename this file to config.properties and fill in your local details
+db.url=jdbc:mysql://localhost:3306/YOUR_DATABASE_NAME
+db.username=YOUR_USERNAME
+db.password=YOUR_PASSWORD

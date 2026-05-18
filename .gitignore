@@ -1,0 +1,57 @@
+# Ignore the properties file containing your actual password
+config.properties
+tomcat/conf/context.xml
+.vscode/settings.json
+# Ignore local environment build paths
+build.properties
+
+# Ignore Ant build outputs (no need to commit compiled files to GitHub)
+build/
+dist/
+# Ignore compiled Java bytecode
+*.class
+
+# Ignore build directories (depending on if you use Maven, Gradle, or Eclipse/NetBeans)
+target/
+build/
+bin/
+
+# Ignore IDE-specific settings files
+.settings/
+.project
+.classpath
+.idea/
+*.iml
+
+# Ignore log files and server runtime data
+*.log
+.metadata/
+
+
+# === Private Configuration Files ===
+config.properties
+build.properties
+
+# === Ant Build Outputs ===
+build/
+dist/
+*.class
+*.war
+
+# === IDE Configurations ===
+.vscode/
+.settings/
+.project
+.classpath
+.idea/
+*.iml
+.metadata/
+
+# === Server Logs & Runtime Temp Files ===
+*.log
+tomcat/logs/
+tomcat/work/
+
+# === User-uploaded Test Data ===
+# (Uncomment and update the line below if you have a specific upload folder)
+# WebContent/images/products/*

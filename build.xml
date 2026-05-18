@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project name="ecommerce-admin" default="war" basedir=".">
+
+    <!-- 1. Load the local properties file if it exists -->
+    <property file="build.properties" />
+
+    <!-- 2. Keep standard generic project directories here -->
+    <property name="src.dir"     value="src"/>
+    <property name="web.dir"     value="WebContent"/>
+    <property name="build.dir"   value="build"/>
+    <property name="dist.dir"    value="dist"/>
+    
+    <!-- 3. REMOVED: The hardcoded F:\ path is gone. 
+         It will now automatically use the value from build.properties -->
+
+    <path id="classpath">
+        <fileset dir="${web.dir}/WEB-INF/lib">
+            <include name="*.jar"/>
+        </fileset>
+        <fileset dir="${tomcat.home}/lib">
+            <include name="*.jar"/>
+        </fileset>
+    </path>
+
+    <target name="clean">
+        <delete dir="${build.dir}"/>
+        <delete dir="${dist.dir}"/>
+    </target>
+
+    <target name="compile" depends="clean">
+        <mkdir dir="${build.dir}/classes"/>
+        <javac srcdir="${src.dir}" destdir="${build.dir}/classes"
+               classpathref="classpath" includeantruntime="false"/>
+    </target>
+
+    <target name="war" depends="compile">
+        <mkdir dir="${dist.dir}"/>
+        <war destfile="${dist.dir}/ecommerce-admin.war" webxml="${web.dir}/WEB-INF/web.xml">
+            <fileset dir="${web.dir}">
+                <include name="**/*"/>
+            </fileset>
+            <classes dir="${build.dir}/classes"/>
+        </war>
+    </target>
+
+    <target name="deploy" depends="war">
+        <copy file="${dist.dir}/ecommerce-admin.war"
+              todir="${tomcat.home}/webapps"/>
+    </target>
+
+</project>

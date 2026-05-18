@@ -1,0 +1,35 @@
+##  Architecture & Design Patterns
+
+The project strictly follows the **MVC (Model-View-Controller)** architectural pattern, decoupled with a **DAO (Data Access Object)** layer to maintain a clean separation of concerns:
+
+*   **Model (Data Layer):** Represented by POJOs (`Product.java`, `Order.java`, `User.java`) in the `model` package. These classes act as simple data carriers with private fields, getters, and setters, completely isolated from database logic or UI rendering.
+*   **View (Presentation Layer):** Handled by **JSP (JavaServer Pages)** files. The JSPs are strictly responsible for rendering HTML based on data provided by the controllers. They contain no direct database queries.
+*   **Controller (Logic Layer):** Managed by **Java Servlets**. Servlets intercept incoming HTTP requests from the browser, process parameters, invoke the appropriate DAO methods, attach result data to the request scope, and forward the request to the target JSP.
+*   **DAO Layer (Data Access):** Sits directly between the Controllers and the MySQL database. All raw SQL queries, connections, and statement executions are isolated here. This abstraction ensures that if the database schema changes, only the DAO layer requires updates while the web layer remains untouched.
+
+---
+
+## 🔐 Core Workflows & Logic
+
+### 1. User Authentication (Login Flow)
+1. **Request:** The user submits the login credentials, triggering an HTTP `POST` request to `/login`.
+2. **Authentication:** The `LoginServlet` reads the inputs and calls the database via JDBC using a parameterized `SELECT` query.
+3. **Session Management:** If a matching user is found, the server creates an `HttpSession` and stores the user identity inside server memory (linked via browser cookies). If authentication fails, the user is redirected back with an error message.
+4. **Authorization Guard:** Every protected JSP page evaluates the session state at the very top of the file. If an unauthenticated session is detected, the page instantly triggers a redirect back to the login gateway.
+
+### 2. Product Management (Add Product Flow)
+1. **Submission:** An admin fills out the creation form on the dashboard and triggers a `POST` request to `/products`.
+2. **Processing:** `ProductServlet.doPost()` captures the inputs via `request.getParameter()`, instantiates a `Product` object, and populates its properties.
+3. **Persistence:** The servlet dispatches the object to `ProductDAO.addProduct()`. The DAO leases a connection from `DBConnection.getConnection()`, binds the object properties to a MySQL `INSERT` statement via a `PreparedStatement`, and executes the transaction.
+4. **Completion:** Upon a successful database write, the servlet records the operation in the system activity log and issues an HTTP redirect back to `/products` to refresh the user interface.
+
+### 3. Analytics Dashboard Render
+*   **Data Aggregation:** When hit at `/dashboard`, the `DashboardServlet` executes parallel analytical MySQL `COUNT` and aggregate queries to extract vital business metrics (e.g., total products, order statuses, low-stock alerts, and total revenue).
+*   **UI Binding:** It binds these summaries alongside lists of recent entities to the request attributes before forwarding to `dashboard.jsp` for presentation.
+*   **Asynchronous Visualizations:** To keep page loading responsive, the dashboard analytics charts utilize **Chart.js**. The browser initiates an asynchronous AJAX request to `/api/chart-data`, which queries the backend, serializes the response into raw JSON, and renders the dynamic canvas charts directly on the client side.
+
+### 4. Inventory & Order Stock Validation
+To maintain transactional integrity across the retail cycle, the application enforces strict stock validations when updating order states:
+*   **Pre-Check Verification:** Marking an order as *Delivered* triggers a validation loop verifying available database stock levels for every contained line-item. If an item fails the threshold, the transaction is aborted, and an error message is returned.
+*   **Deduction:** If all checks pass, the backend automatically decrements inventory amounts matching ordered quantities across affected MySQL rows before changing the order state.
+*   **Immutability:** Once an order transitions into terminal states (*Delivered* or *Cancelled*), the application logic flags `isEditable()` as `false`. This instantly locks UI elements inside the JSP view, stripping the administrative drop-down context to secure historical logs.

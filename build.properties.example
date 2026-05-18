@@ -1,0 +1,2 @@
+# Rename this file to build.properties and change the path to your local Tomcat server
+tomcat.home=F:\\apache-tomcat-11.0.22
